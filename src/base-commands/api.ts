@@ -1,5 +1,6 @@
 import { confirm } from '@inquirer/prompts'
 import { Flags } from '@oclif/core'
+import { ux } from '@oclif/core/ux'
 import lodash from 'lodash'
 import { createWriteStream } from 'node:fs'
 import terminalImage from 'terminal-image'
@@ -34,7 +35,7 @@ export default abstract class ApiCommand extends HttpCommand {
 
     const output = Promise.all(images.map(async (image): Promise<[string, Uint8Array?]> => {
       const out = field === undefined
-        ? JSON.stringify(image, null, 2)
+        ? this.formatImageJson(image, Boolean(outputFile))
         : field.map(f => {
           const v = lodash.get(image, f) ?? lodash.get(image.data, f)
           if (v) return v
@@ -137,5 +138,10 @@ export default abstract class ApiCommand extends HttpCommand {
     if (!isUserIsSure) {
       this.exit(1)
     }
+  }
+
+  private formatImageJson(image: unknown, isPlain: boolean): string {
+    const json = JSON.stringify(image, (key, value) => (key === 'embedding' ? '...' : value), 2)
+    return isPlain ? json : ux.colorizeJson(json)
   }
 }
