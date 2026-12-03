@@ -1,10 +1,9 @@
+import { input } from '@inquirer/prompts'
 import { Flags } from '@oclif/core'
-import { CliUx } from '@oclif/core'
-import { URL } from 'url'
 
-import ProfileCommand from '../../base-commands/profile'
-import Configuration from '../../lib/configuration'
-import Try from '../../util/try'
+import ProfileCommand from '../../base-commands/profile.js'
+import Configuration from '../../lib/configuration.js'
+import Try from '../../util/try.js'
 
 export default class ConfigurationAdd extends ProfileCommand {
   static description = 'Add a configuration profile'
@@ -24,23 +23,23 @@ export default class ConfigurationAdd extends ProfileCommand {
 
     if (!mediaApiHost || !apiKey) {
       if (!preventProfileChange) {
-        profile = await CliUx.ux.prompt('What profile shall we setup?', { default: profile })
+        profile = await input({ message: 'What profile shall we setup?', default: profile })
       }
 
-      mediaApiHost = await CliUx.ux.prompt(`[profile: ${profile}] What is the root for the Media API?`, { required: true })
-      apiKey = await CliUx.ux.prompt(`[profile: ${profile}] What is your API key?`, { required: true })
+      mediaApiHost = await input({ message: `[profile: ${profile}] What is the root for the Media API?`, required: true })
+      apiKey = await input({ message: `[profile: ${profile}] What is your API key?`, required: true })
     }
 
-    const maybeMediaApi = new Try(() => new URL(mediaApiHost!))
+    const maybeMediaApi = new Try(() => new URL(mediaApiHost))
 
     if (!maybeMediaApi.isSuccess) {
-      this.error(`${mediaApiHost!} is not a valid hostname`, { exit: 1 })
+      this.error(`${mediaApiHost} is not a valid hostname`, { exit: 1 })
     }
 
     const newProfile = {
       name: profile!,
       mediaApiHost: maybeMediaApi.get(),
-      apiKey: apiKey!,
+      apiKey,
     }
 
     const configuration = new Configuration()

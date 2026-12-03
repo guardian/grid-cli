@@ -1,10 +1,8 @@
-import { createWriteStream } from 'fs'
-import fetch from 'node-fetch'
-import { pipeline } from 'stream'
-import { URL } from 'url'
-import { promisify } from 'util'
+import { createWriteStream } from 'node:fs'
+import { Readable } from 'node:stream'
+import { pipeline } from 'node:stream/promises'
 
-import { ApiKey } from '../types/config'
+import { type ApiKey } from '../types/config.js'
 
 class Http {
   private readonly apiKey: ApiKey
@@ -17,65 +15,62 @@ class Http {
   // public request = (method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE', url: URL, body: any) => {
   public request = (method: string, url: URL, body: any) => {
     switch (method.toUpperCase()) {
-    case 'POST':
-      return this.post(url, body)
-    case 'PUT':
-      return this.put(url, body)
-    case 'PATCH':
-      return this.patch(url, body)
-    case 'DELETE':
+    case 'DELETE': {
       return this.delete(url)
-    default:
+    }
+
+    case 'PATCH': {
+      return this.patch(url, body)
+    }
+
+    case 'POST': {
+      return this.post(url, body)
+    }
+
+    case 'PUT': {
+      return this.put(url, body)
+    }
+
+    default: {
       return this.get(url)
+    }
     }
   }
 
   public async download(url: URL, location: string) {
-    // inspired by https://github.com/bitinn/node-fetch/issues/375#issuecomment-495953540
     const response = await fetch(url.toString())
     if (!response.ok) throw new Error(`unexpected response ${response.statusText}`)
-    const streamPipeline = promisify(pipeline)
-    await streamPipeline(response.body, createWriteStream(location))
+    if (!response.body) throw new Error('unexpected empty response body')
+    await pipeline(Readable.fromWeb(response.body as Parameters<typeof Readable.fromWeb>[0]), createWriteStream(location))
     return location
   }
 
-  public get = (url: URL) => {
-    return fetch(url.toString(), {
-      method: 'GET',
-      headers: this.headers(),
-    })
-  }
+  public get = (url: URL) => fetch(url.toString(), {
+    headers: this.headers(),
+  })
 
-  public post = (url: URL, body?: any) => {
-    return fetch(url.toString(), {
-      method: 'POST',
-      headers: this.headers(),
-      body,
-    })
-  }
+  public post = (url: URL, body?: any) => fetch(url.toString(), {
+    method: 'POST',
+    headers: this.headers(),
+    body,
+  })
 
-  public put = (url: URL, body?: any) => {
-    return fetch(url.toString(), {
-      method: 'PUT',
-      headers: this.headers(),
-      body,
-    })
-  }
+  public put = (url: URL, body?: any) => fetch(url.toString(), {
+    method: 'PUT',
+    headers: this.headers(),
+    body,
+  })
 
-  public patch = (url: URL, body: any) => {
-    return fetch(url.toString(), {
-      method: 'PATCH',
-      headers: this.headers(),
-      body,
-    })
-  }
+  public patch = (url: URL, body: any) => fetch(url.toString(), {
+    method: 'PATCH',
+    headers: this.headers(),
+    body,
+  })
 
-  public delete = (url: URL) => {
-    return fetch(url.toString(), {
-      method: 'DELETE',
-      headers: this.headers(),
-    })
-  }
+  public delete = (url: URL) => fetch(url.toString(), {
+    method: 'DELETE',
+    headers: this.headers(),
+  })
 
   private headers() {
     return {

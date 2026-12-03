@@ -1,11 +1,11 @@
-import { CliUx } from '@oclif/core'
+import { confirm } from '@inquirer/prompts'
 
-import ConfigurationAdd from '../commands/configuration/add'
-import Configuration from '../lib/configuration'
-import Http from '../lib/http'
-import { ProfileConfig } from '../types/config'
+import ConfigurationAdd from '../commands/configuration/add.js'
+import Configuration from '../lib/configuration.js'
+import Http from '../lib/http.js'
+import { type ProfileConfig } from '../types/config.js'
 
-import ProfileCommand from './profile'
+import ProfileCommand from './profile.js'
 
 export default abstract class HttpCommand extends ProfileCommand {
   // `init` gets called before a command's `run`, so `profile` and `http` will be assigned on time
@@ -25,9 +25,9 @@ export default abstract class HttpCommand extends ProfileCommand {
       this.profile = profile
       this.http = new Http(profile.apiKey)
     } else {
-      const addConfigNow = await CliUx.ux.confirm(`No configuration found for profile ${flags.profile}. Add one now?`)
+      const isAddConfigNow = await confirm({ message: `No configuration found for profile ${flags.profile}. Add one now?` })
 
-      if (addConfigNow) {
+      if (isAddConfigNow) {
         const newProfile = await ConfigurationAdd.run(['-p', flags.profile, '-x'])
         this.profile = newProfile
         this.http = new Http(newProfile.apiKey)
@@ -38,7 +38,7 @@ export default abstract class HttpCommand extends ProfileCommand {
     }
   }
 
-  async catch(err: any) {
+  async catch(err: Error & { code?: string }) {
     if (err.code === 'UNABLE_TO_VERIFY_LEAF_SIGNATURE') {
       this.error('Failed to make http request', { exit: false })
       this.error(err.message, { exit: false })

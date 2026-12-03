@@ -1,6 +1,6 @@
-import { Flags } from '@oclif/core'
+import { Args, Flags } from '@oclif/core'
 
-import ApiCommand from '../../base-commands/api'
+import ApiCommand from '../../base-commands/api.js'
 
 export default class ImageGet extends ApiCommand {
   static description = 'Get an Image from the API'
@@ -13,9 +13,9 @@ export default class ImageGet extends ApiCommand {
     }),
   }
 
-  static args = [
-    { name: 'id', description: 'ID of image' },
-  ]
+  static args = {
+    id: Args.string({ description: 'ID of image', required: true }),
+  }
 
   async run() {
     const { args: { id }, flags: { field, thumbnail, hydrate } } = await this.parse(ImageGet)

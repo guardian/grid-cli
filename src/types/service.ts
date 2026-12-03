@@ -1,20 +1,18 @@
-import { URL } from 'url'
-
-interface Data {
-  description: string
+type Data = {
+  description: string;
 }
 
-interface Service {
-  rel: string,
-  href: URL
+type Service = {
+  href: URL;
+  rel: string;
 }
 
-interface Services {
-  data: Data,
-  links: Service[]
+type Services = {
+  data: Data;
+  links: Service[];
 }
 
-export {
+export type {
   Data,
   Service,
   Services,

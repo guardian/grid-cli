@@ -1,7 +1,7 @@
 import { Flags } from '@oclif/core'
 
-import ProfileCommand from '../../base-commands/profile'
-import Configuration from '../../lib/configuration'
+import ProfileCommand from '../../base-commands/profile.js'
+import Configuration from '../../lib/configuration.js'
 
 export default class ConfigurationRead extends ProfileCommand {
   static description = 'Echos current config'

@@ -1,11 +1,13 @@
-import { CliUx, Flags } from '@oclif/core'
-import { get } from 'lodash'
+import { confirm } from '@inquirer/prompts'
+import { Flags } from '@oclif/core'
+import lodash from 'lodash'
+import { Buffer } from 'node:buffer'
+import { createWriteStream } from 'node:fs'
 import terminalImage from 'terminal-image'
 import terminalLink from 'terminal-link'
 
-import HttpCommand from './http'
-import type { PageInfo } from '../types/paging'
-import { createWriteStream } from 'fs'
+import type { PageInfo } from '../types/paging.js'
+import HttpCommand from './http.js'
 
 export default abstract class ApiCommand extends HttpCommand {
   static flags = {
@@ -21,7 +23,7 @@ export default abstract class ApiCommand extends HttpCommand {
     }),
   }
 
-  protected async printImages(images: any[], field: string[] | undefined, thumbnail: boolean, outputFile?: string | undefined) {
+  protected async printImages(images: any[], field: string[] | undefined, thumbnail: boolean, outputFile?: string) {
     const outputStream = outputFile ? createWriteStream(outputFile) : undefined
     const writeOutput = (o: string): void => {
       if (outputStream) {
@@ -32,11 +34,12 @@ export default abstract class ApiCommand extends HttpCommand {
     }
 
     const output = Promise.all(images.map(async image => {
-      const out = field === undefined ? JSON.stringify(image, null, 2) :
-        field.map(f => {
-          const v = get(image, f) ?? get(image.data, f)
+      const out = field === undefined
+        ? JSON.stringify(image, null, 2)
+        : field.map(f => {
+          const v = lodash.get(image, f) ?? lodash.get(image.data, f)
           if (v) return v
-          const links = ((image.links || []) as unknown as { rel: string, href: string }[])
+          const links = ((image.links ?? []) as unknown as Array<{ href: string; rel: string }>)
           const link = links.find(({ rel }) => rel === f)
           if (link) {
             return terminalLink(link.rel, link.href)
@@ -52,7 +55,7 @@ export default abstract class ApiCommand extends HttpCommand {
       const url = image?.data?.thumbnail?.secureUrl ?? ''
       try {
         const resp = await this.http!.get(new URL(url))
-        const buffer = await resp.buffer()
+        const buffer = Buffer.from(await resp.arrayBuffer())
         const thumb = await terminalImage.buffer(buffer, { height: '20%' })
         return [out, thumb]
       } catch {
@@ -119,11 +122,13 @@ export default abstract class ApiCommand extends HttpCommand {
   }
 
   protected async confirmHardDelete(hardDelete: boolean) {
-    if (hardDelete) {
-      const userIsSure = await CliUx.ux.confirm('Running with --hardDelete will completely erase these images. All information will be irrevocably lost. Are you sure? (y/n)')
-      if (!userIsSure) {
-        this.exit(1)
-      }
+    if (!hardDelete) {
+      return;
+    }
+
+    const isUserIsSure = await confirm({ message: 'Running with --hardDelete will completely erase these images. All information will be irrevocably lost. Are you sure?' })
+    if (!isUserIsSure) {
+      this.exit(1)
     }
   }
 }
