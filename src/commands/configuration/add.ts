@@ -37,7 +37,7 @@ export default class ConfigurationAdd extends ProfileCommand {
     }
 
     const newProfile = {
-      name: profile!,
+      name: profile,
       mediaApiHost: maybeMediaApi.get(),
       apiKey,
     }
