@@ -5,6 +5,9 @@ Helpful commands for interacting with Grid, The Guardian&#39;s image management 
 
 [![oclif](https://img.shields.io/badge/cli-oclif-brightgreen.svg)](https://oclif.io)
 
+> [!NOTE]
+> `grid-cli` has recently been updated (Node 26, ESM, and oclif v5). If you run into any issues, please [report them on GitHub](https://github.com/guardian/grid-cli/issues).
+
 <!-- toc -->
 * [Installing](#installing)
 * [Usage](#usage)
