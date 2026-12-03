@@ -12,11 +12,8 @@ export default abstract class HttpCommand extends ProfileCommand {
   protected profile: ProfileConfig | undefined
   protected http: Http | undefined
 
-  // required to parse flags as HttpCommand - a real command will have more args than '--profile'
-  static strict = false
-
   async init() {
-    const { flags } = await this.parse(HttpCommand)
+    const { flags } = await this.parse(this.ctor as typeof HttpCommand)
 
     const configuration = new Configuration()
     const profile = configuration.getProfile(flags.profile)
