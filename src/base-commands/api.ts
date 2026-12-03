@@ -1,7 +1,6 @@
 import { confirm } from '@inquirer/prompts'
 import { Flags } from '@oclif/core'
 import lodash from 'lodash'
-import { Buffer } from 'node:buffer'
 import { createWriteStream } from 'node:fs'
 import terminalImage from 'terminal-image'
 import terminalLink from 'terminal-link'
@@ -33,7 +32,7 @@ export default abstract class ApiCommand extends HttpCommand {
       }
     }
 
-    const output = Promise.all(images.map(async image => {
+    const output = Promise.all(images.map(async (image): Promise<[string, Uint8Array?]> => {
       const out = field === undefined
         ? JSON.stringify(image, null, 2)
         : field.map(f => {
@@ -55,18 +54,26 @@ export default abstract class ApiCommand extends HttpCommand {
       const url = image?.data?.thumbnail?.secureUrl ?? ''
       try {
         const resp = await this.http!.get(new URL(url))
-        const buffer = Buffer.from(await resp.arrayBuffer())
-        const thumb = await terminalImage.buffer(buffer, { height: '20%' })
-        return [out, thumb]
+        const buffer = new Uint8Array(await resp.arrayBuffer())
+        return [out, buffer]
       } catch {
         return [out]
       }
     }))
 
-    for (const [fields, thumb] of await output) {
+    for (const [fields, buffer] of await output) {
       writeOutput(fields)
-      if (thumb) {
-        writeOutput(thumb)
+      if (buffer) {
+        try {
+          // Render after printing fields because Kitty graphics writes directly to stdout
+          const thumb = await terminalImage.buffer(buffer, {
+            height: '20%',
+            preferNativeRender: !outputFile,
+          })
+          writeOutput(thumb)
+        } catch {
+          // Ignore thumbnail rendering errors
+        }
       }
     }
   }
