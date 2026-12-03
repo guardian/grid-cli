@@ -14,16 +14,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
-          cache: npm
+          cache: pnpm
       - name: Install, test, and package
         run: |
-          npm ci
-          npm run lint
-          npm test
-          npm run dist
+          pnpm install --frozen-lockfile
+          pnpm run lint
+          pnpm test
+          pnpm run dist
       - name: release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

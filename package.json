@@ -2,6 +2,7 @@
   "name": "@guardian/grid-cli",
   "description": "Helpful commands for interacting with Grid, The Guardian's image management tool.",
   "version": "1.6.1",
+  "packageManager": "pnpm@12.25.1",
   "type": "module",
   "author": "The Guardian",
   "bin": {
@@ -67,11 +68,11 @@
     "dist": "oclif pack tarballs -tlinux-x64,darwin-x64,darwin-arm64",
     "lint": "eslint .",
     "postpack": "rm -f oclif.manifest.json",
-    "prepack": "npm run build && oclif manifest",
+    "prepack": "pnpm run build && oclif manifest",
     "prepare": "husky",
-    "readme": "npm run build && oclif readme",
+    "readme": "pnpm run build && oclif readme",
     "test": "node --test",
-    "version": "npm run readme && git add README.md"
+    "version": "pnpm run readme && git add README.md"
   },
   "types": "lib/index.d.ts"
 }

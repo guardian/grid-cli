@@ -68,11 +68,11 @@ To use this profile, grid-cli invocations must include the `--profile <name>` ar
 
 # Developing
 <!-- developing -->
-* `npm run dev` — run the CLI in development mode directly from `src/`
-* `npm run build` — compile TypeScript into `lib/`
-* `npm run lint` — run ESLint
-* `npm test` — run tests
-* `npm run readme` — rebuild and update the command docs in `README.md` (run before committing command changes)
+* `pnpm run dev` — run the CLI in development mode directly from `src/`
+* `pnpm run build` — compile TypeScript into `lib/`
+* `pnpm run lint` — run ESLint
+* `pnpm test` — run tests
+* `pnpm run readme` — rebuild and update the command docs in `README.md` (run before committing command changes)
 * `oclif generate command <name>` — scaffold a new command
 
 ## Releasing
