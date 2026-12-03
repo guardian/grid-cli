@@ -1,8 +1,9 @@
-import { Flags } from '@oclif/core'
-import { createReadStream, createWriteStream, WriteStream } from 'fs'
+import { Args, Flags } from '@oclif/core'
 import lines from 'lines-async-iterator'
+import { Buffer } from 'node:buffer'
+import { createReadStream, createWriteStream, type WriteStream } from 'node:fs'
 
-import ApiCommand from '../../base-commands/api'
+import ApiCommand from '../../base-commands/api.js'
 
 export default class BulkDelete extends ApiCommand {
   static description = 'Deletes (or un-soft-deletes) images from a text file containing image ids'
@@ -20,19 +21,11 @@ export default class BulkDelete extends ApiCommand {
     }),
   }
 
-  static args = [
-    { name: 'input', description: 'file to read, containing one grid id per line', required: true },
-    {
-      name: 'output',
-      description: 'file to output results to',
-      required: true,
-    },
-    {
-      name: 'failures',
-      description: 'file to write bad ids to',
-      required: true,
-    },
-  ]
+  static args = {
+    input: Args.string({ description: 'file to read, containing one grid id per line', required: true }),
+    output: Args.string({ description: 'file to output results to', required: true }),
+    failures: Args.string({ description: 'file to write bad ids to', required: true }),
+  }
 
   async delete(id: string, hardDelete: boolean, output: WriteStream, failures: WriteStream) {
     try {
@@ -65,23 +58,27 @@ export default class BulkDelete extends ApiCommand {
   }
 
   async countLines(fname: string): Promise<number> {
-    const lf = '\n'.charCodeAt(0)
+    const lf = '\n'.codePointAt(0)
     const stream = createReadStream(fname)
-    let lines = 0
+    let count = 0
     stream.on('data', chunk => {
       const data = typeof chunk === 'string' ? Buffer.from(chunk) : chunk
       for (const c of data) {
-        if (c === lf) lines++
+        if (c === lf) count++
       }
     })
     return new Promise((resolve, reject) => {
-      stream.on('end', () => resolve(lines))
-      stream.on('error', e => reject(e))
+      stream.on('end', () => {
+        resolve(count);
+      })
+      stream.on('error', e => {
+        reject(e);
+      })
     })
   }
 
   async run() {
-    const http = this.http
+    const { http } = this
     if (!http) {
       this.log('No http, no anything.')
       return false
@@ -89,12 +86,12 @@ export default class BulkDelete extends ApiCommand {
 
     const { flags, args } = await this.parse(BulkDelete)
 
-    const hardDelete = flags['hard-delete']
+    const isHardDelete = flags['hard-delete']
     const shouldUnSoftDelete = flags['un-soft-delete']
 
     const lineCount = await this.countLines(args.input)
 
-    await this.confirmHardDelete(hardDelete)
+    await this.confirmHardDelete(isHardDelete)
 
     const failures = createWriteStream(args.failures)
 
@@ -102,8 +99,8 @@ export default class BulkDelete extends ApiCommand {
 
     let done = 0
     for await (const id of lines(args.input)) {
-      await (shouldUnSoftDelete ? this.unSoftDelete(id, output, failures) : this.delete(id, hardDelete, output, failures))
-      const logKeyword = shouldUnSoftDelete ? 'un-soft-deleted' : (hardDelete ? 'hard-deleted' : 'deleted')
+      await (shouldUnSoftDelete ? this.unSoftDelete(id, output, failures) : this.delete(id, isHardDelete, output, failures))
+      const logKeyword = shouldUnSoftDelete ? 'un-soft-deleted' : (isHardDelete ? 'hard-deleted' : 'deleted')
       this.log(`Successfully ${logKeyword} ${id} - ${++done} / ${lineCount}`)
     }
   }

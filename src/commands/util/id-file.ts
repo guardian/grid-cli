@@ -1,6 +1,6 @@
-import { Command, Flags } from '@oclif/core'
-import * as crypto from 'crypto'
-import * as fs from 'fs'
+import { Args, Command, Flags } from '@oclif/core'
+import * as crypto from 'node:crypto'
+import * as fs from 'node:fs'
 
 export default class UtilIdFile extends Command {
   static description = 'Print the ID a file would get if uploaded to Grid'
@@ -9,9 +9,9 @@ export default class UtilIdFile extends Command {
     help: Flags.help({ char: 'h' }),
   }
 
-  static args = [
-    { name: 'file', description: 'Path to file to upload', required: true },
-  ]
+  static args = {
+    file: Args.string({ description: 'Path to file to upload', required: true }),
+  }
 
   async run() {
     const { args } = await this.parse(UtilIdFile)

@@ -1,8 +1,6 @@
-import { URL } from 'url'
+import { type Services } from '../types/service.js'
 
-import { Services } from '../types/service'
-
-import Http from './http'
+import type Http from './http.js'
 
 class ServiceDiscovery {
   public services?: Services

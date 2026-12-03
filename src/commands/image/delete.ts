@@ -1,5 +1,5 @@
-import { Flags } from '@oclif/core'
-import ApiCommand from '../../base-commands/api'
+import { Args, Flags } from '@oclif/core'
+import ApiCommand from '../../base-commands/api.js'
 
 export default class ImageDelete extends ApiCommand {
   static description = 'Delete (or un-soft-delete) an image from Grid'
@@ -17,9 +17,9 @@ export default class ImageDelete extends ApiCommand {
     }),
   }
 
-  static args = [
-    { name: 'id', description: 'ID of image', required: true },
-  ]
+  static args = {
+    id: Args.string({ description: 'ID of image', required: true }),
+  }
 
   async run() {
     const { args, flags } = await this.parse(ImageDelete)
@@ -33,11 +33,11 @@ export default class ImageDelete extends ApiCommand {
       }
     }
 
-    const hardDelete = flags['hard-delete']
-    await this.confirmHardDelete(hardDelete)
+    const isHardDelete = flags['hard-delete']
+    await this.confirmHardDelete(isHardDelete)
 
     try {
-      await this.deleteImage(args.id, hardDelete)
+      await this.deleteImage(args.id, isHardDelete)
       this.log('Image deleted')
     } catch (error) {
       this.error(error as Error)

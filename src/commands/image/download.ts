@@ -1,7 +1,6 @@
-import { Flags } from '@oclif/core'
-import { URL } from 'url'
+import { Args, Flags } from '@oclif/core'
 
-import HttpCommand from '../../base-commands/http'
+import HttpCommand from '../../base-commands/http.js'
 
 export default class ImageDownload extends HttpCommand {
   static description = 'describe the command here'
@@ -12,9 +11,9 @@ export default class ImageDownload extends HttpCommand {
     directory: Flags.string({ char: 'd', description: 'directory to download to', default: '/tmp' }),
   }
 
-  static args = [
-    { name: 'id', description: 'ID of image', required: true },
-  ]
+  static args = {
+    id: Args.string({ description: 'ID of image', required: true }),
+  }
 
   async run() {
     const { args, flags } = await this.parse(ImageDownload)
