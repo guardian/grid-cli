@@ -141,7 +141,7 @@ export default abstract class ApiCommand extends HttpCommand {
   }
 
   private formatImageJson(image: unknown, isPlain: boolean): string {
-    const json = JSON.stringify(image, (key, value) => (key === 'embedding' ? '...' : value))
-    return isPlain ? json : ux.colorizeJson(json, { pretty: false })
+    const json = JSON.stringify(image, (key, value) => (key === 'embedding' ? '...' : value), 2)
+    return isPlain ? json : ux.colorizeJson(json)
   }
 }
