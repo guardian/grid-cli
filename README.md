@@ -24,6 +24,11 @@ brew tap guardian/homebrew-devtools # included in Guardian developer setup!
 brew install --cask grid-cli
 ```
 
+## mise
+```sh
+mise use -g github:guardian/grid-cli
+```
+
 ## from tarball
 
 Download the latest tarball for your system from the [latest release](https://github.com/guardian/grid-cli/releases).
