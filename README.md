@@ -52,11 +52,13 @@ USAGE
 Grid CLI supports multiple profiles, to make it easy to work on a running,
 production deployment of the Grid, or against preproduction deployments.
 
-To get started, run `grid configuration:add`. You will first be prompted to set
-the Media API hostname. This is usually the main Grid domain, prefixed with
-`api.`. For example, if you would access the Grid at `https://thegrid.com/`,
-then the Media API is probably `https://api.thegrid.com/`. If in doubt, consult
-a developer working on the Grid.
+To get started, run `grid configuration:add`. The `default` profile is
+preselected, and the Media API hostname is prefilled with
+`https://api.media.gutools.co.uk/`. For other environments (such as
+preproduction), use the Grid domain prefixed with `api.` — for example, if you
+access the Grid at `https://thegrid.com/`, the Media API is probably
+`https://api.thegrid.com/`. If in doubt, consult a developer working on the
+Grid.
 
 You will then be prompted to add an API key - if you do not already have one,
 you should follow the instructions at

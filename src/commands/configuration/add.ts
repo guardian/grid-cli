@@ -26,7 +26,11 @@ export default class ConfigurationAdd extends ProfileCommand {
         profile = await input({ message: 'What profile shall we setup?', default: profile })
       }
 
-      mediaApiHost = await input({ message: `[profile: ${profile}] What is the root for the Media API?`, required: true })
+      mediaApiHost = await input({
+        message: `[profile: ${profile}] What is the root for the Media API?`,
+        default: 'https://api.media.gutools.co.uk/',
+        required: true,
+      })
       apiKey = await input({ message: `[profile: ${profile}] What is your API key?`, required: true })
     }
 
