@@ -1,8 +1,7 @@
-import { Flags } from '@oclif/core'
-import { URL } from 'url'
+import { Args, Flags } from '@oclif/core'
 
-import HttpCommand from '../../base-commands/http'
-import Try from '../../util/try'
+import HttpCommand from '../../base-commands/http.js'
+import Try from '../../util/try.js'
 
 export default class UtilCurl extends HttpCommand {
   static description = 'Make an authenticated request to a Grid URL. Assumes response is JSON.'
@@ -22,9 +21,9 @@ export default class UtilCurl extends HttpCommand {
     }),
   }
 
-  static args = [
-    { name: 'url', description: 'The URL to request', required: true },
-  ]
+  static args = {
+    url: Args.string({ description: 'The URL to request', required: true }),
+  }
 
   async run() {
     const { args, flags } = await this.parse(UtilCurl)
@@ -37,7 +36,7 @@ export default class UtilCurl extends HttpCommand {
 
     const http = this.http!
 
-    const response = await http.request(flags.method, args.url, flags.data)
+    const response = await http.request(flags.method, maybeUrl.get(), flags.data)
     this.log(JSON.stringify(response))
   }
 }

@@ -1,8 +1,8 @@
-import { Flags } from '@oclif/core'
-import { createWriteStream, WriteStream } from 'fs'
+import { Args, Flags } from '@oclif/core'
 import lines from 'lines-async-iterator'
+import { createWriteStream, type WriteStream } from 'node:fs'
 
-import ApiCommand from '../../base-commands/api'
+import ApiCommand from '../../base-commands/api.js'
 
 export default class BulkRights extends ApiCommand {
   static description =
@@ -22,33 +22,22 @@ export default class BulkRights extends ApiCommand {
     help: Flags.help({ char: 'h' }),
   }
 
-  static args = [
-    { name: 'input', description: 'file to read, containing one grid id per line', required: true },
-    {
-      name: 'rights',
+  static args = {
+    input: Args.string({ description: 'file to read, containing one grid id per line', required: true }),
+    rights: Args.string({
       description: 'usageRights to set',
       required: true,
       options: Object.keys(BulkRights.rights),
-    },
-    {
-      name: 'output',
-      description: 'file to output results to',
-      required: true,
-    },
-    {
-      name: 'failures',
-      description: 'file to write bad ids to',
-      required: true,
-    },
-  ]
+    }),
+    output: Args.string({ description: 'file to output results to', required: true }),
+    failures: Args.string({ description: 'file to write bad ids to', required: true }),
+  }
 
   getRights(json: string): (keyof typeof BulkRights.rights) | string {
-    /* eslint-disable indent */
     // eslint wants the `.filter` and `.map` to align with the `return`
     return BulkRights.rightsTuples
-      .filter(([, j]) => j === json)
-      .map(([name]) => name)[0] ?? json
-    /* eslint-enable indent */
+    .filter(([, j]) => j === json)
+    .map(([name]) => name)[0] ?? json
   }
 
   async updateImage(id: string, updateMessage: string, output: WriteStream, failures: WriteStream) {
@@ -97,7 +86,7 @@ export default class BulkRights extends ApiCommand {
   }
 
   async run() {
-    const http = this.http
+    const { http } = this
     if (!http) {
       this.log('No http, no anything.')
       return false
@@ -112,8 +101,8 @@ export default class BulkRights extends ApiCommand {
     const file = args.input
 
     const newRights =
-      args.rights in BulkRights.rights &&
-      BulkRights.rights[args.rights as keyof typeof BulkRights.rights]
+      Object.hasOwn(BulkRights.rights, args.rights)
+      && BulkRights.rights[args.rights as keyof typeof BulkRights.rights]
 
     const updateMessage = JSON.stringify({ data: newRights })
 

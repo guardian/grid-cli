@@ -1,9 +1,9 @@
-import { Flags } from '@oclif/core'
-import * as colors from 'colors/safe'
+import { Args, Flags } from '@oclif/core'
 import * as diff from 'diff'
+import { styleText } from 'node:util'
 
-import ApiCommand from '../../base-commands/api'
-import ServiceDiscovery from '../../lib/service-discovery'
+import ApiCommand from '../../base-commands/api.js'
+import ServiceDiscovery from '../../lib/service-discovery.js'
 
 export default class ImageReingest extends ApiCommand {
   static description = 'Reingest an image already present in the images bucket'
@@ -28,11 +28,9 @@ export default class ImageReingest extends ApiCommand {
     }),
   }
 
-  static args = [{
-    name: 'id',
-    description: 'ID of image',
-    required: true,
-  }]
+  static args = {
+    id: Args.string({ description: 'ID of image', required: true }),
+  }
 
   async run() {
     const { args, flags } = await this.parse(ImageReingest)
@@ -41,9 +39,8 @@ export default class ImageReingest extends ApiCommand {
 
     const http = this.http!
     const profile = this.profile!
-    const dryRun = flags.dryRun
-    const compare = flags.compare
-    const force = Boolean(flags.force)
+    const { dryRun, compare } = flags;
+    const isForce = flags.force
 
     const serviceDiscovery = await new ServiceDiscovery(http, profile.mediaApiHost).discover()
     const adminTools = serviceDiscovery.getLink('admin-tools')
@@ -54,14 +51,14 @@ export default class ImageReingest extends ApiCommand {
 
     const imageResponse = await this.fetchImage(imageId)
 
-    if (this.imageExists(imageResponse) && !force) {
+    if (!isForce && this.imageExists(imageResponse)) {
       this.error(`Cannot reingest - there is already an image with id ${imageId} in the Grid. Add --force to overwrite it.`, { exit: 1 })
     }
 
     const imageToReingest = await this.fetchProjection(imageId, adminTools.href, !dryRun)
 
     if (dryRun || compare) {
-      await this.printProjection(imageToReingest, Boolean(compare))
+      await this.printProjection(imageToReingest, compare)
     } else {
       this.log(`Reingestion for image with id ${imageId} sent to queue.\n`)
       try {
@@ -79,13 +76,11 @@ export default class ImageReingest extends ApiCommand {
   ) {
     if (diffAgainstES) {
       const image = await this.fetchImage(projection.id, '_elasticsearch')
-      const imageDiff = diff.diffJson(image.data || {}, projection)
-      /* eslint-disable indent */
-      // eslint tries to align the `.map`s with the `imageDiff`
-      imageDiff
-        .map(this.changeToConsoleString)
-        .map(_ => this.log(_))
-      /* eslint-enable indent */
+      const imageDiff = diff.diffJson(image.data ?? {}, projection)
+
+      for (const change of imageDiff) {
+        this.log(this.changeToConsoleString(change))
+      }
     } else {
       this.log(JSON.stringify(projection, null, 2))
     }
@@ -126,7 +121,9 @@ export default class ImageReingest extends ApiCommand {
 
   private readonly wait = (delayInMs: number) =>
     new Promise<void>(resolve => {
-      setTimeout(() => resolve(), delayInMs)
+      setTimeout(() => {
+        resolve();
+      }, delayInMs)
     })
 
   private imageExists(imageResponse: any) {
@@ -134,7 +131,7 @@ export default class ImageReingest extends ApiCommand {
   }
 
   private changeToConsoleString(change: diff.Change) {
-    const color = change.added ? 'green' : (change.removed ? 'red' : 'grey')
-    return colors[color](change.value)
+    const color = change.added ? 'green' : (change.removed ? 'red' : 'gray')
+    return styleText(color, change.value)
   }
 }

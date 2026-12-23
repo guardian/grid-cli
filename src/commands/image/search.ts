@@ -1,6 +1,6 @@
-import { Flags } from '@oclif/core'
+import { Args, Flags } from '@oclif/core'
 
-import ApiCommand from '../../base-commands/api'
+import ApiCommand from '../../base-commands/api.js'
 
 export default class ImageSearch extends ApiCommand {
   static description = 'Search for an Image from the API'
@@ -9,19 +9,18 @@ export default class ImageSearch extends ApiCommand {
     ...ApiCommand.flags,
     help: Flags.help({ char: 'h' }),
     maxResults: Flags.integer({ char: 'n', default: 10, min: 1 }),
-    pageSize: Flags.integer({ char: 's', default: 10, min: 1, max: 200 }),
+    pageSize: Flags.integer({
+      char: 's', default: 10, min: 1, max: 200,
+    }),
     output: Flags.string({ char: 'o' }),
   }
 
-  static args = [
-    { name: 'q', description: 'Search query' },
-  ]
+  static args = {
+    q: Args.string({ description: 'Search query', required: true }),
+  }
 
   async run() {
     const { args: { q }, flags: { field, thumbnail, maxResults, pageSize, output } } = await this.parse(ImageSearch)
-    if (q === undefined) {
-      return this.error('No search parameter given')
-    }
 
     this.log(`Searching for ${q}`)
     let results: any[] = []

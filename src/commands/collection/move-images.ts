@@ -1,9 +1,8 @@
-import { Flags } from '@oclif/core'
-import { URL } from 'url'
+import { Args, Flags } from '@oclif/core'
 
-import HttpCommand from '../../base-commands/http'
-import ServiceDiscovery from '../../lib/service-discovery'
-import { Service } from '../../types/service'
+import HttpCommand from '../../base-commands/http.js'
+import ServiceDiscovery from '../../lib/service-discovery.js'
+import { type Service } from '../../types/service.js'
 
 export default class CollectionMoveImages extends HttpCommand {
   static description = 'Move images from one collection to another'
@@ -13,10 +12,10 @@ export default class CollectionMoveImages extends HttpCommand {
     help: Flags.help({ char: 'h' }),
   }
 
-  static args = [
-    { name: 'from', description: 'Collection to rename', required: true },
-    { name: 'to', description: 'Name of new collection', required: true },
-  ]
+  static args = {
+    from: Args.string({ description: 'Collection to rename', required: true }),
+    to: Args.string({ description: 'Name of new collection', required: true }),
+  }
 
   async run() {
     const { args } = await this.parse(CollectionMoveImages)
@@ -49,7 +48,7 @@ export default class CollectionMoveImages extends HttpCommand {
 
     // Fetch the images in the current collection.
     const pageSize = 30
-    let images = [] as any
+    let images: any[] = []
     let offset = 0
     let totalImages = 0
 
@@ -68,7 +67,7 @@ export default class CollectionMoveImages extends HttpCommand {
 
     // Add those images to the new collection
     for (const [index, image] of images.entries()) {
-      this.log(`Adding image with id ${image.data.id} to collection: ${this.getCollectionPathStr(collectionTo)} (${index + 1} of ${images.length})`)
+      this.log(`Adding image with id ${image.data.id} to collection: ${this.getCollectionPathStr(collectionTo)} (${String(index + 1)} of ${String(images.length)})`)
       const response: any = await this.addImageToCollection(collectionsRoot, collectionTo, image.data.id)
       if (response.errorKey) {
         this.error(`Error adding image ${image.data.id} to collection: ${this.getCollectionPathStr(collectionTo)} – response from API was ${response.errorMessage}`)
@@ -77,7 +76,7 @@ export default class CollectionMoveImages extends HttpCommand {
 
     // Remove those images from the old collection
     for (const [index, image] of images.entries()) {
-      this.log(`Removing image with id ${image.data.id} from collection: ${this.getCollectionPathStr(collectionFrom)} (${index + 1} of ${images.length})`)
+      this.log(`Removing image with id ${image.data.id} from collection: ${this.getCollectionPathStr(collectionFrom)} (${String(index + 1)} of ${String(images.length)})`)
       const response: any = await this.removeImageFromCollection(collectionsRoot, collectionFrom, image.data.id)
       if (response.errorKey) {
         this.error(`Error removing image ${image.data.id} from collection: ${this.getCollectionPathStr(collectionFrom)} – response from API was ${response.errorMessage}`)
@@ -97,7 +96,7 @@ export default class CollectionMoveImages extends HttpCommand {
   }
 
   private readonly fetchCollections = (collectionsRoot: Service) => {
-    const url = new URL(`${collectionsRoot!.href.toString()}/collections`)
+    const url = new URL(`${collectionsRoot.href.toString()}/collections`)
     return this.http!.get(url).then(_ => _.json())
   }
 

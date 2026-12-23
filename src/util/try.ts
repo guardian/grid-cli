@@ -11,9 +11,7 @@ export default class Try<T> {
     }
   }
 
-  public getOrElse = (defaultValue: T) => {
-    return this.result || defaultValue
-  }
+  public getOrElse = (defaultValue: T) => this.result ?? defaultValue
 
   public get = () => this.result!
 }

@@ -1,19 +1,17 @@
-import { URL } from 'url'
-
 type ApiKey = string
 
-interface ProfileConfig {
-  name: string,
-  mediaApiHost: URL,
-  apiKey: ApiKey
+type ProfileConfig = {
+  apiKey: ApiKey;
+  mediaApiHost: URL;
+  name: string;
 }
 
-interface Config {
-  profiles: ProfileConfig[]
+type Config = {
+  profiles: ProfileConfig[];
 }
 
-export {
+export type {
   ApiKey,
-  ProfileConfig,
   Config,
+  ProfileConfig,
 }

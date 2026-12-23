@@ -1,5 +1,5 @@
-type HTTPMethod = 'GET' | 'PUT' | 'POST' | 'DELETE'
+type HTTPMethod = 'DELETE' | 'GET' | 'POST' | 'PUT'
 
-export {
+export type {
   HTTPMethod,
 }

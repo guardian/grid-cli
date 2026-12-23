@@ -2,12 +2,13 @@
   "compilerOptions": {
     "declaration": true,
     "importHelpers": true,
-    "module": "commonjs",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
     "outDir": "lib",
     "rootDir": "src",
+    "skipLibCheck": true,
     "strict": true,
-    "target": "es2019",
-    "esModuleInterop": true
+    "target": "ES2024"
   },
   "include": [
     "src/**/*"

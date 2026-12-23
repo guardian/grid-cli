@@ -1,4 +1,4 @@
 export type PageInfo = {
-  page: number,
-  size: number
+  page: number;
+  size: number;
 }

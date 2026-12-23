@@ -1,8 +1,7 @@
-import { Flags } from '@oclif/core'
-import open = require('open')
-import { URL } from 'url'
+import { Args, Flags } from '@oclif/core'
+import open from 'open'
 
-import HttpCommand from '../../base-commands/http'
+import HttpCommand from '../../base-commands/http.js'
 
 export default class ImageVisit extends HttpCommand {
   static description = 'View image in the browser'
@@ -12,9 +11,9 @@ export default class ImageVisit extends HttpCommand {
     help: Flags.help({ char: 'h' }),
   }
 
-  static args = [
-    { name: 'id', description: 'ID of image', required: true },
-  ]
+  static args = {
+    id: Args.string({ description: 'ID of image', required: true }),
+  }
 
   async run() {
     const { args } = await this.parse(ImageVisit)
@@ -28,7 +27,7 @@ export default class ImageVisit extends HttpCommand {
     if (response.status === 200) {
       const image = await response.json()
       // TODO stricter types
-      const kahunaUrl = image.links.find((_: { rel: string, href: URL }) => _.rel === 'ui:image').href
+      const kahunaUrl = image.links.find((_: { href: URL; rel: string }) => _.rel === 'ui:image').href
       await open(kahunaUrl)
     } else {
       this.error(`Image with ID ${args.id} not found`)

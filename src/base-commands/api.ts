@@ -1,11 +1,13 @@
-import { CliUx, Flags } from '@oclif/core'
-import { get } from 'lodash'
+import { confirm } from '@inquirer/prompts'
+import { Flags } from '@oclif/core'
+import { ux } from '@oclif/core/ux'
+import lodash from 'lodash'
+import { createWriteStream } from 'node:fs'
 import terminalImage from 'terminal-image'
 import terminalLink from 'terminal-link'
 
-import HttpCommand from './http'
-import type { PageInfo } from '../types/paging'
-import { createWriteStream } from 'fs'
+import type { PageInfo } from '../types/paging.js'
+import HttpCommand from './http.js'
 
 export default abstract class ApiCommand extends HttpCommand {
   static flags = {
@@ -21,7 +23,7 @@ export default abstract class ApiCommand extends HttpCommand {
     }),
   }
 
-  protected async printImages(images: any[], field: string[] | undefined, thumbnail: boolean, outputFile?: string | undefined) {
+  protected async printImages(images: any[], field: string[] | undefined, thumbnail: boolean, outputFile?: string) {
     const outputStream = outputFile ? createWriteStream(outputFile) : undefined
     const writeOutput = (o: string): void => {
       if (outputStream) {
@@ -31,12 +33,13 @@ export default abstract class ApiCommand extends HttpCommand {
       }
     }
 
-    const output = Promise.all(images.map(async image => {
-      const out = field === undefined ? JSON.stringify(image, null, 2) :
-        field.map(f => {
-          const v = get(image, f) ?? get(image.data, f)
+    const output = Promise.all(images.map(async (image): Promise<[string, Uint8Array?]> => {
+      const out = field === undefined
+        ? this.formatImageJson(image, Boolean(outputFile))
+        : field.map(f => {
+          const v = lodash.get(image, f) ?? lodash.get(image.data, f)
           if (v) return v
-          const links = ((image.links || []) as unknown as { rel: string, href: string }[])
+          const links = ((image.links ?? []) as unknown as Array<{ href: string; rel: string }>)
           const link = links.find(({ rel }) => rel === f)
           if (link) {
             return terminalLink(link.rel, link.href)
@@ -52,18 +55,26 @@ export default abstract class ApiCommand extends HttpCommand {
       const url = image?.data?.thumbnail?.secureUrl ?? ''
       try {
         const resp = await this.http!.get(new URL(url))
-        const buffer = await resp.buffer()
-        const thumb = await terminalImage.buffer(buffer, { height: '20%' })
-        return [out, thumb]
+        const buffer = new Uint8Array(await resp.arrayBuffer())
+        return [out, buffer]
       } catch {
         return [out]
       }
     }))
 
-    for (const [fields, thumb] of await output) {
+    for (const [fields, buffer] of await output) {
       writeOutput(fields)
-      if (thumb) {
-        writeOutput(thumb)
+      if (buffer) {
+        try {
+          // Render after printing fields because Kitty graphics writes directly to stdout
+          const thumb = await terminalImage.buffer(buffer, {
+            height: '20%',
+            preferNativeRender: !outputFile,
+          })
+          writeOutput(thumb)
+        } catch {
+          // Ignore thumbnail rendering errors
+        }
       }
     }
   }
@@ -119,11 +130,31 @@ export default abstract class ApiCommand extends HttpCommand {
   }
 
   protected async confirmHardDelete(hardDelete: boolean) {
-    if (hardDelete) {
-      const userIsSure = await CliUx.ux.confirm('Running with --hardDelete will completely erase these images. All information will be irrevocably lost. Are you sure? (y/n)')
-      if (!userIsSure) {
-        this.exit(1)
-      }
+    if (!hardDelete) {
+      return;
     }
+
+    const isUserIsSure = await confirm({ message: 'Running with --hardDelete will completely erase these images. All information will be irrevocably lost. Are you sure?' })
+    if (!isUserIsSure) {
+      this.exit(1)
+    }
+  }
+
+  private formatImageJson(image: unknown, isPlain: boolean): string {
+    const embeddings: string[] = []
+    const json = JSON.stringify(
+      image,
+      (key, value) => {
+        if (key === 'embedding') {
+          const idx = embeddings.length
+          embeddings.push(JSON.stringify(value))
+          return `__EMBEDDING_${String(idx)}__`
+        }
+
+        return value
+      },
+      2,
+    ).replaceAll(/"__EMBEDDING_(\d+)__"/gv, (_, idx: string) => embeddings[Number(idx)])
+    return isPlain ? json : ux.colorizeJson(json, { pretty: false })
   }
 }
